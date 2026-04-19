@@ -528,7 +528,7 @@ export default class BaseApplication {
 		// - A tag is selected, to show the notes for that tag
 		// - When a tag is updated so that when searching by tags, the search results are updated
 		// https://github.com/laurent22/joplin/issues/3754
-		if (['TAG_SELECT', 'TAG_DELETE', 'TAG_UPDATE_ONE', 'NOTE_TAG_REMOVE'].includes(action.type)) {
+		if (['TAG_SELECT', 'TAG_DELETE', 'TAG_UPDATE_ONE', 'NOTE_TAG_REMOVE', 'NOTE_TAG_ADD'].includes(action.type)) {
 			refreshNotes = true;
 		}
 
@@ -542,6 +542,12 @@ export default class BaseApplication {
 					await this.refreshCurrentFolder();
 					refreshNotesUseSelectedNoteId = true;
 				}
+				refreshNotes = true;
+			}
+		}
+
+		if (action.type === 'NOTE_TAG_ADD') {
+			if (newState.notesParentType === 'Tag' && newState.selectedTagId === action.item.id) {
 				refreshNotes = true;
 			}
 		}

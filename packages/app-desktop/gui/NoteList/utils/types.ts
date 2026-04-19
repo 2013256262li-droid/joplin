@@ -34,6 +34,7 @@ export interface Props {
 	listRenderer: ListRenderer;
 	columns: NoteListColumns;
 	selectedFolderInTrash: boolean;
+	selectedTagIds: string[];
 }
 
 export enum BaseBreakpoint {
