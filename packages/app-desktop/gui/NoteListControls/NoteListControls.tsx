@@ -10,6 +10,7 @@ import { notesSortOrderNextField } from '@joplin/lib/services/sortOrder/notesSor
 import { _ } from '@joplin/lib/locale';
 import { connect } from 'react-redux';
 import styled from 'styled-components';
+import { Dispatch } from 'redux';
 import stateToWhenClauseContext from '../../services/commands/stateToWhenClauseContext';
 import { getTrashFolderId } from '@joplin/lib/services/trash';
 import { Breakpoints } from '../NoteList/utils/types';
@@ -33,6 +34,8 @@ interface Props {
 	buttonSize: ButtonSize;
 	padding: number;
 	buttonVerticalGap: number;
+	selectedTagIds: string[];
+	dispatch: Dispatch;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Old code before rule was applied;
@@ -214,6 +217,28 @@ function NoteListControls(props: Props) {
 		return visible;
 	}
 
+	function onClearTagSelectionClick() {
+		props.dispatch({
+			type: 'TAG_SELECT_CLEAR',
+		});
+	}
+
+	function renderClearTagSelectionButton() {
+		if (props.notesParentType !== 'Tag' || !props.selectedTagIds.length) return null;
+
+		return (
+			<StyledButton
+				className="clear-tag-selection-button"
+				tooltip={_('Clear tag selection')}
+				iconName="fas fa-times"
+				title={_('Clear')}
+				level={ButtonLevel.Secondary}
+				size={props.buttonSize}
+				onClick={onClearTagSelectionClick}
+			/>
+		);
+	}
+
 	function renderNewNoteButtons() {
 		if (!props.showNewNoteButtons) return null;
 
@@ -252,6 +277,7 @@ function NoteListControls(props: Props) {
 			{renderNewNoteButtons()}
 			<BottomRow ref={searchAndSortRef} className="search-and-sort">
 				<SearchBar inputRef={searchBarRef} windowId={windowId}/>
+				{renderClearTagSelectionButton()}
 				{showsSortOrderButtons() &&
 					<SortOrderButtonsContainer>
 						<StyledPairButtonL
@@ -295,6 +321,7 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 		sortOrderField: state.settings['notes.sortOrder.field'],
 		sortOrderReverse: state.settings['notes.sortOrder.reverse'],
 		notesParentType: windowState.notesParentType,
+		selectedTagIds: windowState.selectedTagIds,
 	};
 };
 

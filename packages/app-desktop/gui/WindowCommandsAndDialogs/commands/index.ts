@@ -1,5 +1,6 @@
 // AUTO-GENERATED using `gulp buildScriptIndexes`
 import * as addProfile from './addProfile';
+import * as clearTagSelection from './clearTagSelection';
 import * as commandPalette from './commandPalette';
 import * as deleteFolder from './deleteFolder';
 import * as duplicateNote from './duplicateNote';
@@ -51,6 +52,7 @@ import * as toggleVisiblePanes from './toggleVisiblePanes';
 
 const index: any[] = [
 	addProfile,
+	clearTagSelection,
 	commandPalette,
 	deleteFolder,
 	duplicateNote,
