@@ -984,4 +984,114 @@ describe('reducer', () => {
 		// the primary window selected next
 		expect(state.backgroundWindows[secondaryWindowId].selectedNoteIds).toEqual([notes[2].id]);
 	});
+
+	it('should remember the last seen note of a tag', (async () => {
+		const tags = await createNTestTags(2);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0], tags, 0);
+
+		state = goToNote(notes, [1], state);
+		state = goToNote(notes, [2], state);
+		state = goToNote(notes, [3], state);
+		state = goToNote(notes, [4], state);
+
+		expect(state.lastSelectedNotesIds.Tag[tags[0].id]).toEqual([notes[4].id]);
+
+		state = reducer(state, { type: 'TAG_SELECT', id: tags[1].id });
+		state = goToNote(notes, [0], state);
+		state = goToNote(notes, [1], state);
+
+		expect(state.lastSelectedNotesIds.Tag[tags[1].id]).toEqual([notes[1].id]);
+
+		state = reducer(state, { type: 'TAG_SELECT', id: tags[0].id });
+
+		expect(state.lastSelectedNotesIds.Tag[tags[0].id]).toEqual([notes[4].id]);
+		expect(state.lastSelectedNotesIds.Tag[tags[1].id]).toEqual([notes[1].id]);
+	}));
+
+	it('should clear tag selection on TAG_SELECT_CLEAR', (async () => {
+		const tags = await createNTestTags(2);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0], tags, 0);
+
+		expect(state.notesParentType).toBe('Tag');
+		expect(state.selectedTagId).toBe(tags[0].id);
+		expect(state.selectedTagIds).toEqual([tags[0].id]);
+
+		state = reducer(state, { type: 'TAG_SELECT_CLEAR' });
+
+		expect(state.notesParentType).toBe('Folder');
+		expect(state.selectedTagId).toBeNull();
+		expect(state.selectedTagIds).toEqual([]);
+		expect(state.selectedNoteIds).toEqual([]);
+	}));
+
+	it('should update selectedNoteTags on NOTE_TAG_ADD when note is selected', (async () => {
+		const tags = await createNTestTags(2);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0]);
+
+		expect(state.selectedNoteTags).toEqual([]);
+
+		state = reducer(state, {
+			type: 'NOTE_TAG_ADD',
+			item: tags[0],
+			noteId: notes[0].id,
+		});
+
+		expect(state.selectedNoteTags).toEqual([tags[0]]);
+
+		state = reducer(state, {
+			type: 'NOTE_TAG_ADD',
+			item: tags[1],
+			noteId: notes[0].id,
+		});
+
+		expect(state.selectedNoteTags).toEqual([tags[0], tags[1]]);
+	}));
+
+	it('should not update selectedNoteTags on NOTE_TAG_ADD when note is not selected', (async () => {
+		const tags = await createNTestTags(2);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0]);
+
+		expect(state.selectedNoteTags).toEqual([]);
+
+		state = reducer(state, {
+			type: 'NOTE_TAG_ADD',
+			item: tags[0],
+			noteId: notes[1].id,
+		});
+
+		expect(state.selectedNoteTags).toEqual([]);
+	}));
+
+	it('should remove note from tag notes list on NOTE_TAG_REMOVE', (async () => {
+		const tags = await createNTestTags(1);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(3, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0], tags, 0);
+
+		expect(state.notesParentType).toBe('Tag');
+		expect(state.selectedTagId).toBe(tags[0].id);
+		expect(state.notes.length).toBe(3);
+
+		state = reducer(state, {
+			type: 'NOTE_TAG_REMOVE',
+			item: tags[0],
+			noteId: notes[0].id,
+		});
+
+		expect(state.notes.length).toBe(2);
+		expect(state.notes.find(n => n.id === notes[0].id)).toBeUndefined();
+	}));
 });

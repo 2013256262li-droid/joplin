@@ -210,7 +210,7 @@ const NoteList = (props: Props) => {
 		if (props.notes.length) return null;
 		// Role status is necessary for the screenreader to announce that the list is empty, since when there are
 		// zero items there is not list to render
-		return <div className="emptylist" role="status">{getEmptyFolderMessage(props.folders, props.selectedFolderId)}</div>;
+		return <div className="emptylist" role="status">{getEmptyFolderMessage(props.folders, props.selectedFolderId, props.notesParentType, props.selectedTagIds)}</div>;
 	};
 
 	const renderFiller = (key: string, style: React.CSSProperties) => {
@@ -357,6 +357,7 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 		focusedField: state.focusedField,
 		parentFolderIsReadOnly: state.notesParentType === 'Folder' && selectedFolder ? itemIsReadOnlySync(ModelType.Folder, ItemChange.SOURCE_UNSPECIFIED, selectedFolder as ItemSlice, userId, state.shareService) : false,
 		selectedFolderInTrash: itemIsInTrash(selectedFolder),
+		selectedTagIds: windowState.selectedTagIds,
 	};
 };
 

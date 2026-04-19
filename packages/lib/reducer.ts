@@ -1377,6 +1377,29 @@ const reducer = produce((draft: Draft<State> = defaultState, action: any) => {
 			}
 			break;
 
+		case 'NOTE_TAG_ADD':
+			{
+				const tagAdded = action.item;
+				for (const windowStateDraft of stateUtils.allWindowStates(draft)) {
+					if (windowStateDraft.selectedNoteIds.includes(action.noteId)) {
+						const tagAlreadyInSelected = !!windowStateDraft.selectedNoteTags.find(tag => tag.id === tagAdded.id);
+						if (!tagAlreadyInSelected) {
+							windowStateDraft.selectedNoteTags = [...windowStateDraft.selectedNoteTags, tagAdded];
+						}
+					}
+				}
+			}
+			break;
+
+		case 'TAG_SELECT_CLEAR':
+			{
+				draft.selectedTagIds = [];
+				draft.selectedTagId = null;
+				draft.selectedNoteIds = [];
+				draft.notesParentType = defaultNotesParentType(draft, 'Tag');
+			}
+			break;
+
 		case 'EDITOR_NOTE_STATUS_SET':
 
 			{

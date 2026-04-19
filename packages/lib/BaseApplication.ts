@@ -475,10 +475,11 @@ export default class BaseApplication {
 			refreshNotesUseSelectedNoteId = true;
 		}
 
-		if (action.type === 'HISTORY_BACKWARD' || action.type === 'HISTORY_FORWARD' || action.type === 'FOLDER_SELECT' || action.type === 'FOLDER_SELECT_ADD' || action.type === 'FOLDER_SELECT_REMOVE' || action.type === 'FOLDER_DELETE' || action.type === 'FOLDER_AND_NOTE_SELECT' || (action.type === 'SEARCH_UPDATE' && newState.notesParentType === 'Folder')) {
+		if (action.type === 'HISTORY_BACKWARD' || action.type === 'HISTORY_FORWARD' || action.type === 'FOLDER_SELECT' || action.type === 'FOLDER_SELECT_ADD' || action.type === 'FOLDER_SELECT_REMOVE' || action.type === 'FOLDER_DELETE' || action.type === 'FOLDER_AND_NOTE_SELECT' || action.type === 'TAG_SELECT_CLEAR' || (action.type === 'SEARCH_UPDATE' && newState.notesParentType === 'Folder')) {
 			Setting.setValue('activeFolderId', newState.selectedFolderId);
 			this.currentFolder_ = newState.selectedFolderId ? await Folder.load(newState.selectedFolderId) : null;
 			refreshNotes = true;
+			refreshNotesUseSelectedNoteId = true;
 
 			if (action.type === 'FOLDER_AND_NOTE_SELECT') {
 				refreshNotesUseSelectedNoteId = true;
@@ -486,7 +487,7 @@ export default class BaseApplication {
 			}
 		}
 
-		if (['HISTORY_BACKWARD', 'HISTORY_FORWARD', 'FOLDER_SELECT', 'TAG_SELECT', 'SMART_FILTER_SELECT', 'FOLDER_DELETE', 'FOLDER_AND_NOTE_SELECT'].includes(action.type) || (action.type === 'SEARCH_UPDATE' && newState.notesParentType === 'Folder')) {
+		if (['HISTORY_BACKWARD', 'HISTORY_FORWARD', 'FOLDER_SELECT', 'TAG_SELECT', 'SMART_FILTER_SELECT', 'FOLDER_DELETE', 'FOLDER_AND_NOTE_SELECT', 'TAG_SELECT_CLEAR'].includes(action.type) || (action.type === 'SEARCH_UPDATE' && newState.notesParentType === 'Folder')) {
 			Setting.setValue('notesParent', serializeNotesParent(getNotesParent(newState)));
 		}
 
@@ -528,7 +529,7 @@ export default class BaseApplication {
 		// - A tag is selected, to show the notes for that tag
 		// - When a tag is updated so that when searching by tags, the search results are updated
 		// https://github.com/laurent22/joplin/issues/3754
-		if (['TAG_SELECT', 'TAG_DELETE', 'TAG_UPDATE_ONE', 'NOTE_TAG_REMOVE'].includes(action.type)) {
+		if (['TAG_SELECT', 'TAG_DELETE', 'TAG_UPDATE_ONE', 'NOTE_TAG_REMOVE', 'NOTE_TAG_ADD'].includes(action.type)) {
 			refreshNotes = true;
 		}
 
@@ -542,6 +543,12 @@ export default class BaseApplication {
 					await this.refreshCurrentFolder();
 					refreshNotesUseSelectedNoteId = true;
 				}
+				refreshNotes = true;
+			}
+		}
+
+		if (action.type === 'NOTE_TAG_ADD') {
+			if (newState.notesParentType === 'Tag' && newState.selectedTagId === action.item.id) {
 				refreshNotes = true;
 			}
 		}

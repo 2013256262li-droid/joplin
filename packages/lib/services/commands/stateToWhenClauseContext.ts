@@ -51,6 +51,7 @@ export interface WhenClauseContext {
 	someNotesSelected: boolean;
 	syncStarted: boolean;
 	hasActivePluginEditor: boolean;
+	selectedTagId: boolean;
 }
 
 export default function stateToWhenClauseContext(state: State, options: WhenClauseContextOptions = null): WhenClauseContext {
@@ -135,5 +136,8 @@ export default function stateToWhenClauseContext(state: State, options: WhenClau
 		hasMultiProfiles: state.profileConfig && state.profileConfig.profiles.length > 1,
 
 		hasActivePluginEditor: !!editorPlugin,
+
+		// Tag selection
+		selectedTagId: !!windowState.selectedTagId,
 	};
 }
