@@ -700,6 +700,12 @@ function changeSelectedTagOrFolder(
 	const propertyNamePlural: keyof State = isTag ? 'selectedTagIds' : 'selectedFolderIds';
 
 	const lastParentType = draft.notesParentType;
+	const clearSelectedNoteIds = !extendSelection || lastParentType !== (isTag ? 'Tag' : 'Folder');
+
+	if (clearSelectedNoteIds && draft.selectedNoteIds.length > 0) {
+		recordLastSelectedNoteIds(draft, draft.selectedNoteIds);
+	}
+
 	draft.notesParentType = isTag ? 'Tag' : 'Folder';
 	draft[propertyNamePlural] = extendSelection ? unique([...draft[propertyNamePlural], ...itemIds]) : itemIds;
 	draft[propertyNameSingular] = itemIds[itemIds.length - 1];
@@ -709,7 +715,6 @@ function changeSelectedTagOrFolder(
 		draft.notesParentType = defaultNotesParentType(draft, isTag ? 'Tag' : 'Folder');
 	}
 
-	const clearSelectedNoteIds = !extendSelection || lastParentType !== draft.notesParentType;
 	if (clearSelectedNoteIds) draft.selectedNoteIds = [];
 }
 
@@ -1104,9 +1109,15 @@ const reducer = produce((draft: Draft<State> = defaultState, action: any) => {
 			});
 			break;
 		case 'FOLDER_SELECT_REMOVE':
+			if (draft.selectedNoteIds.length > 0) {
+				recordLastSelectedNoteIds(draft, draft.selectedNoteIds);
+			}
 			draft.selectedFolderIds = draft.selectedFolderIds.filter(id => id !== action.id);
 			if (!draft.selectedFolderIds.includes(draft.selectedFolderId)) {
 				draft.selectedFolderId = draft.selectedFolderIds[draft.selectedFolderIds.length - 1];
+			}
+			if (draft.selectedFolderIds.length === 0) {
+				draft.notesParentType = defaultNotesParentType(draft, 'Folder');
 			}
 			draft.selectedNoteIds = [];
 			break;
@@ -1341,9 +1352,15 @@ const reducer = produce((draft: Draft<State> = defaultState, action: any) => {
 			break;
 
 		case 'TAG_SELECT_REMOVE':
+			if (draft.selectedNoteIds.length > 0) {
+				recordLastSelectedNoteIds(draft, draft.selectedNoteIds);
+			}
 			draft.selectedTagIds = draft.selectedTagIds.filter(id => id !== action.id);
 			if (!draft.selectedTagIds.includes(draft.selectedTagId)) {
 				draft.selectedTagId = draft.selectedTagIds[draft.selectedTagIds.length - 1];
+			}
+			if (draft.selectedTagIds.length === 0) {
+				draft.notesParentType = defaultNotesParentType(draft, 'Tag');
 			}
 			draft.selectedNoteIds = [];
 			break;

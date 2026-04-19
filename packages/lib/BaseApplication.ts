@@ -487,7 +487,7 @@ export default class BaseApplication {
 			}
 		}
 
-		if (['HISTORY_BACKWARD', 'HISTORY_FORWARD', 'FOLDER_SELECT', 'TAG_SELECT', 'SMART_FILTER_SELECT', 'FOLDER_DELETE', 'FOLDER_AND_NOTE_SELECT', 'TAG_SELECT_CLEAR'].includes(action.type) || (action.type === 'SEARCH_UPDATE' && newState.notesParentType === 'Folder')) {
+		if (['HISTORY_BACKWARD', 'HISTORY_FORWARD', 'FOLDER_SELECT', 'FOLDER_SELECT_ADD', 'FOLDER_SELECT_REMOVE', 'TAG_SELECT', 'TAG_SELECT_ADD', 'TAG_SELECT_REMOVE', 'SMART_FILTER_SELECT', 'FOLDER_DELETE', 'FOLDER_AND_NOTE_SELECT', 'TAG_SELECT_CLEAR'].includes(action.type) || (action.type === 'SEARCH_UPDATE' && newState.notesParentType === 'Folder')) {
 			Setting.setValue('notesParent', serializeNotesParent(getNotesParent(newState)));
 		}
 

@@ -1094,4 +1094,62 @@ describe('reducer', () => {
 		expect(state.notes.length).toBe(2);
 		expect(state.notes.find(n => n.id === notes[0].id)).toBeUndefined();
 	}));
+
+	it('should record last selected notes when switching from tag to folder', (async () => {
+		const tags = await createNTestTags(2);
+		const folders = await createNTestFolders(2);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0], tags, 0);
+
+		state = goToNote(notes, [1], state);
+		state = goToNote(notes, [2], state);
+
+		expect(state.lastSelectedNotesIds.Tag[tags[0].id]).toEqual([notes[2].id]);
+
+		state = reducer(state, { type: 'FOLDER_SELECT', id: folders[1].id });
+
+		expect(state.notesParentType).toBe('Folder');
+		expect(state.lastSelectedNotesIds.Tag[tags[0].id]).toEqual([notes[2].id]);
+	}));
+
+	it('should record last selected notes on TAG_SELECT_REMOVE', (async () => {
+		const tags = await createNTestTags(2);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0], tags, 0);
+
+		state = reducer(state, { type: 'TAG_SELECT_ADD', id: tags[1].id });
+
+		expect(state.selectedTagIds).toEqual([tags[0].id, tags[1].id]);
+		expect(state.selectedTagId).toBe(tags[1].id);
+
+		state = goToNote(notes, [1], state);
+		state = goToNote(notes, [2], state);
+
+		expect(state.lastSelectedNotesIds.Tag[tags[1].id]).toEqual([notes[2].id]);
+
+		state = reducer(state, { type: 'TAG_SELECT_REMOVE', id: tags[1].id });
+
+		expect(state.selectedTagIds).toEqual([tags[0].id]);
+		expect(state.lastSelectedNotesIds.Tag[tags[1].id]).toEqual([notes[2].id]);
+	}));
+
+	it('should switch notesParentType when last tag is removed', (async () => {
+		const tags = await createNTestTags(1);
+		const folders = await createNTestFolders(1);
+		const notes = await createNTestNotes(5, folders[0]);
+
+		let state = initTestState(folders, 0, notes, [0], tags, 0);
+
+		expect(state.notesParentType).toBe('Tag');
+		expect(state.selectedTagIds).toEqual([tags[0].id]);
+
+		state = reducer(state, { type: 'TAG_SELECT_REMOVE', id: tags[0].id });
+
+		expect(state.selectedTagIds).toEqual([]);
+		expect(state.selectedTagId).toBeUndefined();
+		expect(state.notesParentType).toBe('Folder');
+	}));
 });
