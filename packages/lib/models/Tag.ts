@@ -111,6 +111,15 @@ export default class Tag extends BaseItem {
 			await NoteTag.delete(noteTags[i].id, { sourceDescription: actionLogger.clone() });
 		}
 
+		const tagWithCount = await Tag.loadWithCount(tagId);
+
+		if (tagWithCount) {
+			this.dispatch({
+				type: 'TAG_UPDATE_ONE',
+				item: tagWithCount,
+			});
+		}
+
 		this.dispatch({
 			type: 'NOTE_TAG_REMOVE',
 			item: tag,
